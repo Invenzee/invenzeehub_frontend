@@ -11,11 +11,9 @@ import {
 import { io, type Socket } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
+import { getSocketUrl } from "@/lib/config";
 import { useAuth } from "@/providers/auth-provider";
 import type { ChatMessage } from "@/lib/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-const SOCKET_URL = API_URL.replace(/\/api\/?$/, "");
 
 type TypingUser = { userId: string; name: string };
 
@@ -74,7 +72,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     const token = getAccessToken();
     if (!token) return;
 
-    const client = io(SOCKET_URL, {
+    const client = io(getSocketUrl(), {
       auth: { token },
       transports: ["websocket", "polling"],
     });

@@ -1,6 +1,6 @@
 # InvenzeeHub frontend — Next.js 16 (Dokploy / Docker)
-# Build arg: NEXT_PUBLIC_API_URL (baked into the client at build time)
-# Example: https://api.yourdomain.com/api
+# Set NEXT_PUBLIC_API_URL as a *runtime* env in Dokploy (entrypoint writes public/env.js).
+# Example: https://invenzeehub-backend-xxx.sslip.io/api
 
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
@@ -32,8 +32,13 @@ RUN addgroup --system --gid 1001 nodejs \
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --chown=nextjs:nodejs docker-entrypoint.sh ./docker-entrypoint.sh
+
+RUN chmod +x ./docker-entrypoint.sh \
+  && chown -R nextjs:nodejs ./public
 
 USER nextjs
 EXPOSE 3000
 
+ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["node", "server.js"]

@@ -1,7 +1,6 @@
 import { apiFetch, getAccessToken } from "../api";
+import { getApiUrl } from "../config";
 import type { ChatMessage, MessageAttachment, MessageListMeta, ThreadData } from "../types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export async function listMessages(
   channelId: string,
@@ -41,7 +40,7 @@ export async function uploadMessageAttachment(channelId: string, file: File) {
   const formData = new FormData();
   formData.append("file", file);
   const token = getAccessToken();
-  const res = await fetch(`${API_URL}/channels/${channelId}/messages/attachments`, {
+  const res = await fetch(`${getApiUrl()}/channels/${channelId}/messages/attachments`, {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     credentials: "include",

@@ -1,6 +1,5 @@
+import { getApiUrl } from "./config";
 import type { ApiResponse } from "./types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 const TOKEN_KEY = "invenzeehub_access_token";
 
@@ -46,7 +45,7 @@ async function tryRefresh(): Promise<boolean> {
 
   refreshPromise = (async () => {
     try {
-      const res = await fetch(`${API_URL}/auth/refresh`, {
+      const res = await fetch(`${getApiUrl()}/auth/refresh`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -82,7 +81,7 @@ export async function apiFetch<T>(
   options: ApiFetchOptions = {}
 ): Promise<ApiResponse<T>> {
   const { skipAuth, skipRefresh, ...init } = options;
-  const url = `${API_URL}${path}`;
+  const url = `${getApiUrl()}${path}`;
   const headers = new Headers(init.headers);
 
   if (!skipAuth) {
